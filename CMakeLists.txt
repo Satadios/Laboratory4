@@ -3,4 +3,5 @@ project(Laboratory4 C)
 
 set(CMAKE_C_STANDARD 11)
 
-add_executable(Laboratory4 main.c)
+add_executable(Laboratory4 main.c
+)
