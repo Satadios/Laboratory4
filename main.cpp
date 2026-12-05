@@ -113,11 +113,15 @@ Node* createNode(int value)
     return n;
 }
 
+// Подумайте, почему тут двойной указатель. Напришите ответ в комментариях кода
+
+// При Node* получаем копию head , и менять могли только хвосты
+// Node** = &Node
 void clearList(Node** head)
 {
     Node* cur = *head;
     while (cur) {
-        Node* next = cur->next;   // запоминаем следующий до free
+        Node* next = cur->next;
         free(cur);
         cur = next;
     }
@@ -127,20 +131,20 @@ void clearList(Node** head)
 //Создание списка из массива
 void buildListFromArray(Node** head, int *mas, int size)
 {
-    *head = NULL;              // начинаем с пустого списка
-    Node* tail = NULL;         // указатель на последний элемент
+    *head = NULL;
+    Node* tail = NULL;
 
     for (int i = 0; i < size; i++) {
         Node* n = (Node*)malloc(sizeof(Node));
-        if (!n) return;        // не хватило памяти
+        if (!n) return;
 
         n->value = mas[i];
         n->next = NULL;
 
-        if (*head == NULL) {   // первый элемент
+        if (*head == NULL) {
             *head = n;
             tail = n;
-        } else {               // добавляем после хвоста
+        } else {
             tail->next = n;
             tail = n;
         }
@@ -179,9 +183,13 @@ int *createArray(int size,int minVal,int maxVal,int type) {
             if (end < begin) {end = begin;}
 
             int a = (int)(begin +rand() % (end - begin + 1));
+            int k = 4;
+            if (k > range) k = (int)range;
+            long long step = range / k;
 
             if (type == 3) {
-
+                int j = rand() % k;
+                array[i] = (int)(minVal + step * j);
             } else if (type == 2) {
                 array[i] = a;
             } else if (type == 1) {
