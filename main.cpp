@@ -45,6 +45,7 @@
 #include <algorithm>
 #include <vector>
 
+
 // ============================================================
 struct Node {
     int   value;
@@ -112,18 +113,38 @@ Node* createNode(int value)
     return n;
 }
 
-// Подумайте, почему тут двойной указатель. Напришите ответ в комментариях кода
 void clearList(Node** head)
 {
-    //Реализовать самостоятельно
-
-
+    Node* cur = *head;
+    while (cur) {
+        Node* next = cur->next;   // запоминаем следующий до free
+        free(cur);
+        cur = next;
+    }
+    *head = NULL;
 }
 
 //Создание списка из массива
 void buildListFromArray(Node** head, int *mas, int size)
 {
-    //????????????????????
+    *head = NULL;              // начинаем с пустого списка
+    Node* tail = NULL;         // указатель на последний элемент
+
+    for (int i = 0; i < size; i++) {
+        Node* n = (Node*)malloc(sizeof(Node));
+        if (!n) return;        // не хватило памяти
+
+        n->value = mas[i];
+        n->next = NULL;
+
+        if (*head == NULL) {   // первый элемент
+            *head = n;
+            tail = n;
+        } else {               // добавляем после хвоста
+            tail->next = n;
+            tail = n;
+        }
+    }
 }
 
 
@@ -140,7 +161,7 @@ int findMax(Node* head)
 //                     Генерация данных. Тут используем вашу функцию по генерации данных
 // ============================================================
 
-int* crateArray(int size,int minVal,int maxVal,int type) {
+int *createArray(int size,int minVal,int maxVal,int type) {
     if (minVal > maxVal) { return NULL; }
     int *array = (int *)malloc(size * sizeof(int));
 
@@ -153,15 +174,17 @@ int* crateArray(int size,int minVal,int maxVal,int type) {
             array[i] = rand() % range + minVal;
         } else {
             long long begin = minVal + range * (long long)i/(long long)size;
-            long long end = minVal + range * (long long)(i+1)/(long long)size-1;
+            long long end = minVal + range * (long long)(i+1)/(long long)size;
 
             if (end < begin) {end = begin;}
 
             int a = (int)(begin +rand() % (end - begin + 1));
 
-            if (type == 1) {
-                array[i] = a;
+            if (type == 3) {
+
             } else if (type == 2) {
+                array[i] = a;
+            } else if (type == 1) {
                 array[size - 1 - i] = a;
             }
         }
@@ -175,12 +198,12 @@ void generateNewData()
 {
     //Тут задается общее количество переменных. и генерируются данные
     const int SIZE = 16;
-    //int *arr = createArray(SIZE, g.genMin, g.genMax, g.arrayType);
-    //createListFromArray(g.head, arr)
+    int *arr = createArray(SIZE, g.genMin, g.genMax, g.arrayType);
+    buildListFromArray(&g.head, arr, SIZE);
     //Инициализация состояния g
-//    g.size     = SIZE;
-//    g.maxValue = findMax(g.head);
-//    if (g.maxValue < 1) g.maxValue = 1;
+    g.size     = SIZE;
+    g.maxValue = findMax(g.head);
+    if (g.maxValue < 1) g.maxValue = 1;
 }
 
 // ============================================================
