@@ -318,9 +318,58 @@ bool stepBubble()
 // -------------------- Ваша сортировка -----------------
 bool selectionSort()
 {
+    if (!g.head || g.size < 2) return true;
 
+    int count = g.size - g.pass;               // длина неотсортированной части
+    if (count < 2) return true;
 
-    return false;
+    if (g.phase == PhaseMove) {
+        if (!g.innerStarted) {                 // начало прохода
+            g.iNode = g.head;
+            for (int k = 0; k < count - 1; k++)
+                g.iNode = g.iNode->next;
+            g.minNode = g.head;
+            g.jNode   = g.head->next;
+            g.innerStarted = true;
+            return false;
+        }
+        if (g.jNode) {                         // сканируем дальше
+            g.key = 0;
+            startBlink(g.jNode, g.minNode);
+            return false;
+        }
+        if (g.minNode != g.iNode) {            // нужен обмен
+            g.key = 1;
+            startBlink(g.minNode, g.iNode);
+            return false;
+        }
+        // максимум уже на месте -> конец прохода (код ниже)
+    }
+    else if (g.phase == PhaseAction) {
+        if (g.key == 0) {                      // сравнение
+            g.comparisons++;
+            if (g.jNode->value > g.minNode->value)
+                g.minNode = g.jNode;
+            g.jNode = (g.jNode == g.iNode) ? nullptr : g.jNode->next;
+            g.comparing1 = g.comparing2 = nullptr;
+            g.phase = PhaseMove;
+            return false;
+        }
+        std::swap(g.minNode->value, g.iNode->value);   // обмен
+        g.swaps++;
+        // дальше - конец прохода
+    }
+    else {
+        return false;                          // PhaseBlink обрабатывает onTimer
+    }
+
+    // ---- конец прохода ----
+    g.pass++;
+    g.innerStarted = false;
+    g.jNode = g.minNode = nullptr;
+    g.comparing1 = g.comparing2 = nullptr;
+    g.phase = PhaseMove;
+    return (g.size - g.pass) < 2;              // true = отсортировано
 }
 // -------------------- Insertion --------------------
 
@@ -420,7 +469,7 @@ public:
 
         comboAlgo = new QComboBox;
         comboAlgo->addItem("Bubble Sort");
-        comboAlgo->addItem("Your SORT!!!!!!");
+        comboAlgo->addItem("Insertion Sort");
 
 
 
@@ -535,7 +584,8 @@ private slots:
         // Разберитесь, как работает оператор switch!!!!!!!
 
         switch (g.algo) {
-        case 0: done = stepBubble();     break;
+            case 0: done = stepBubble();     break;
+            case 1: done = selectionSort(); break;
 
         }
 
@@ -613,7 +663,7 @@ private:
     void updateStats()
     {
         // что здесь объявляем????
-        const char* names[] = {"Bubble"};
+        const char* names[] = {"Bubble","Insert"};
 
         statsLabel->setText(
             QString("[%1]   Сравнений: %2    Обменов: %3    Элементов: %4")
