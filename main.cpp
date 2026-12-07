@@ -197,6 +197,12 @@ int *createArray(int size,int minVal,int maxVal,int type) {
             }
         }
     }
+    if (type == 2) {
+        for (int j = 0; j < 3; j++) {
+            int randNumber = rand() % size;
+            array[randNumber] = rand() % range + minVal;;
+        }
+    }
     return array;
 }
 
@@ -311,7 +317,7 @@ bool stepBubble()
 }
 
 // -------------------- Ваша сортировка -----------------
-bool someSort()
+bool selectionSort()
 {
 
 
