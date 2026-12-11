@@ -121,7 +121,7 @@ void clearList(Node** head)
     Node* cur = *head;
     while (cur) {
         Node* next = cur->next;
-        free(cur);
+        delete cur;
         cur = next;
     }
     *head = NULL;
@@ -130,23 +130,18 @@ void clearList(Node** head)
 //Создание списка из массива
 void buildListFromArray(Node** head, int *mas, int size)
 {
-    *head = NULL;
-    Node* tail = NULL;
+    *head = nullptr;
+    Node* tail = nullptr;
 
     for (int i = 0; i < size; i++) {
-        Node* n = (Node*)malloc(sizeof(Node));
-        if (!n) return;
+        Node* n = createNode(mas[i]);
 
-        n->value = mas[i];
-        n->next = NULL;
-
-        if (*head == NULL) {
+        if (*head == nullptr) {
             *head = n;
-            tail = n;
         } else {
             tail->next = n;
-            tail = n;
         }
+        tail = n;
     }
 }
 
@@ -166,7 +161,7 @@ int findMax(Node* head)
 
 int *createArray(int size,int minVal,int maxVal,int type) {
     if (minVal > maxVal) { return NULL; }
-    int *array = (int *)malloc(size * sizeof(int));
+    int* array = new int[size];
 
     if (array == NULL) { return NULL; }
 
@@ -208,14 +203,19 @@ int *createArray(int size,int minVal,int maxVal,int type) {
 //!!!!Нужно сгенерировать данные , что бы увидеть результат!!!
 void generateNewData()
 {
-    //Тут задается общее количество переменных. и генерируются данные
     const int SIZE = 16;
+
+    clearList(&g.head);
+
     int *arr = createArray(SIZE, g.genMin, g.genMax, g.arrayType);
-    buildListFromArray(&g.head, arr, SIZE);
-    //Инициализация состояния g
-    g.size     = SIZE;
+    if (!arr) return;
+
+    buildListFromArray(&g.head,arr,SIZE);
+    delete[] arr;
+
+    g.size = SIZE;
     g.maxValue = findMax(g.head);
-    if (g.maxValue < 1) g.maxValue = 1;
+    if (g.maxValue < 1) { g.maxValue = 1; }
 }
 
 // ============================================================
@@ -468,7 +468,7 @@ public:
 
         comboAlgo = new QComboBox;
         comboAlgo->addItem("Bubble Sort");
-        comboAlgo->addItem("Insertion Sort");
+        comboAlgo->addItem("Selection Sort");
 
 
 
@@ -662,7 +662,7 @@ private:
     void updateStats()
     {
         // что здесь объявляем????
-        const char* names[] = {"Bubble","Insert"};
+        const char* names[] = {"Bubble","Selection"};
 
         statsLabel->setText(
             QString("[%1]   Сравнений: %2    Обменов: %3    Элементов: %4")
