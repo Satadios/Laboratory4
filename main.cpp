@@ -176,8 +176,8 @@ int *createArray(int size,int minVal,int maxVal,int type) {
         if (type == 0) {
             array[i] = rand() % range + minVal;
         } else {
-            long long begin = minVal + range * (long long)i/(long long)size;
-            long long end = minVal + range * (long long)(i+1)/(long long)size;
+            long long begin = minVal + range * i/size;
+            long long end = minVal + range * (i+1)/ size - 1;
 
             if (end < begin) {end = begin;}
 
@@ -198,8 +198,7 @@ int *createArray(int size,int minVal,int maxVal,int type) {
     }
     if (type == 2) {
         for (int j = 0; j < 3; j++) {
-            int randNumber = rand() % size;
-            array[randNumber] = rand() % range + minVal;;
+            array[rand() % size] = rand() % range + minVal;;
         }
     }
     return array;
