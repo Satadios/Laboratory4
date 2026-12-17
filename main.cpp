@@ -9,25 +9,6 @@
  *   4. Индекс продолжает движение
  */
 
-//
-//Задание (формирование постановки задачи)
-//создание приложение с визуальным интерфейсом
-//постановка задачи описание  приложение визуализация сортировки ( сортировок)
-//визуальный интерфейс(отдельная программа) и компоненты (выпадающий список{выбор сортировки},настроить набор данных {случ обрат },диапозон, генерация)
-//(скорость отображение) управление процессом сортировки (пауза старт сброс)
-//исохдные данные генерируем -> проприцируем в виде стобиков [исходное отображение данных]
-//-> процесс сортировки отобразить,(несколько индексов: зеленый-где  находится сейчас внешний индекс, желтый - бежит ищет на интерации, красными - сравниваниеф(при обемене))
-//(количество элементов  постоянно/различно)
-//множество данных реализуем через списки  ( и через механизм событий)
-//(событийное управление) и внеденрение уже реализованных алгоритмов (своих ,скажут) <- на что акцент
-//
-//оператор new
-//
-//про события (НУЖНО ОБРАБОТАТЬ СОБЫТИЯ!)
-//connect ( указатель на обьект, событие этого обьекта:сигнал/событие, указатель на обьект, связывание с функцией)
-//все будут с таймером
-//
-
 #include <QApplication>
 #include <QWidget>
 #include <QTimer>
@@ -66,7 +47,7 @@ struct State {
     int   size;
     int   maxValue;
 
-    int   algo;                 // 0 Bubble, 1 Your Method
+    int   algo;                 // 0 Bubble, 1 Selection
 
     int   genMin;
     int   genMax;
@@ -76,7 +57,7 @@ struct State {
     int   pass;
     Node* iNode;                // внешний индекс  → ЗЕЛЁНЫЙ
     Node* jNode;                // внутренний индекс → ЖЁЛТЫЙ
-    Node* minNode;              // для Selection
+    Node* maxNode;              // для Selection
     int   key;
     bool  innerStarted;
 
@@ -156,7 +137,7 @@ int findMax(Node* head)
 }
 
 // ============================================================
-//                     Генерация данных. Тут используем вашу функцию по генерации данных
+//                     Генерация данных. Тут используем функцию по генерации данных
 // ============================================================
 
 int *createArray(int size,int minVal,int maxVal,int type) {
@@ -224,7 +205,7 @@ void resetAlgorithmState()
     g.pass         = 0;
     g.iNode        = g.head;
     g.jNode        = nullptr;
-    g.minNode      = nullptr;
+    g.maxNode      = nullptr;
     g.key          = 0;
     g.innerStarted = false;
 
@@ -327,19 +308,19 @@ bool selectionSort()
             g.iNode = g.head;
             for (int k = 0; k < count - 1; k++)
                 g.iNode = g.iNode->next;
-            g.minNode = g.head;
+            g.maxNode = g.head;
             g.jNode   = g.head->next;
             g.innerStarted = true;
             return false;
         }
         if (g.jNode) {                         // сканируем дальше
             g.key = 0;
-            startBlink(g.jNode, g.minNode);
+            startBlink(g.jNode, g.maxNode);
             return false;
         }
-        if (g.minNode != g.iNode) {            // нужен обмен
+        if (g.maxNode != g.iNode) {            // нужен обмен
             g.key = 1;
-            startBlink(g.minNode, g.iNode);
+            startBlink(g.maxNode, g.iNode);
             return false;
         }
         // максимум уже на месте -> конец прохода (код ниже)
@@ -347,14 +328,14 @@ bool selectionSort()
     else if (g.phase == PhaseAction) {
         if (g.key == 0) {                      // сравнение
             g.comparisons++;
-            if (g.jNode->value > g.minNode->value)
-                g.minNode = g.jNode;
+            if (g.jNode->value > g.maxNode->value)
+                g.maxNode = g.jNode;
             g.jNode = (g.jNode == g.iNode) ? nullptr : g.jNode->next;
             g.comparing1 = g.comparing2 = nullptr;
             g.phase = PhaseMove;
             return false;
         }
-        std::swap(g.minNode->value, g.iNode->value);   // обмен
+        std::swap(g.maxNode->value, g.iNode->value);   // обмен
         g.swaps++;
         // дальше - конец прохода
     }
@@ -365,7 +346,7 @@ bool selectionSort()
     // ---- конец прохода ----
     g.pass++;
     g.innerStarted = false;
-    g.jNode = g.minNode = nullptr;
+    g.jNode = g.maxNode = nullptr;
     g.comparing1 = g.comparing2 = nullptr;
     g.phase = PhaseMove;
     return (g.size - g.pass) < 2;              // true = отсортировано
@@ -580,8 +561,6 @@ private slots:
         // ----- Движение индексов или действие -----
         bool done = false;
 
-        // Разберитесь, как работает оператор switch!!!!!!!
-
         switch (g.algo) {
             case 0: done = stepBubble();     break;
             case 1: done = selectionSort(); break;
@@ -661,7 +640,7 @@ private:
     //Обновление статуса
     void updateStats()
     {
-        // что здесь объявляем????
+        // Здесь объявляется массив названий алгоритмов сортировки,
         const char* names[] = {"Bubble","Selection"};
 
         statsLabel->setText(
