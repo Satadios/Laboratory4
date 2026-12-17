@@ -1,22 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
-
-
-//Пример создание структуры
-struct Developer {
-    //Условно создатим собственную переменную сотрудника
-    char name[20];
-    //для него нужно имя (больше 20 символов имен нет [Имена Африки не в счет]
-    //А так же не в счет имена шутки "Лоуренс Грегори Уоткинс" привет
-    char password[100];
-    //просто пароль
-    char email[100];
-    //"рабочая" почта
-    char id[33];
-    //создадим для айди функцию создания айди
-};
 
 struct point {
     int x;
@@ -24,90 +8,119 @@ struct point {
     struct point *next;
 };
 
-struct TakeTurns {
-    char name[20];
-    int turns;
+struct Persona {
+    char Surname[100];
+    char Name[100];
+    size_t age;
+    size_t ID;
 };
 
-
-char* IdCreator() {
-    static char Id[32];
-    char Symbols[26] = "1234567890abcdef!@#$%^&*-_";
-    for (int i = 0; i < 32; i++) {
-        int randomSymbol = rand() % 26;
-        Id[i] = Symbols[randomSymbol];
+/* Какая из предложенных функций рабочая? Почему и где больше функционала?
+   1 (void, *list)   - не рабочая: меняется только копия head, утечка памяти.
+   2 (point*, *list) - рабочая только так: head = addToHead(head, x, y);
+   3 (bool, **list)  - рабочая: меняет саму голову.
+   4 (point*, **list)- рабочая, возможностей больше всего: меняет голову
+                       и возвращает адрес нового узла (NULL при ошибке). */
+struct point * addToHead(struct point **list, int x,int y)
+{
+    struct point *PtrIx = (struct point*) malloc(sizeof(struct point));
+    if (PtrIx)
+    {
+        PtrIx->x = x;
+        PtrIx->y = y;
+        PtrIx->next = NULL;
+        if (*list == NULL)
+            *list = PtrIx;
+        else
+        {
+            PtrIx->next = *list;
+            *list = PtrIx;
+        }
+        return PtrIx;
     }
-    Id[32] = '\0';                        // добавлено
-    return Id;
+    return NULL;
 }
 
-int main(void) {
-    srand((unsigned)time(NULL));
-
-    struct Developer Sadsa ={"Sadsa","123456789", "test@gmail.comg"};
-    strcpy(Sadsa.id, IdCreator());
-    printf("%s\n", Sadsa.id);
-    //Таким образам мы получаем "Sadsa" который имеент не стандартную переменную "Developer"
-    //и в себе хранит его имя, пароль, почту и уникальный айди ( который по сути является использованием отдельной
-    //реализованной функцией)
-    struct Developer Sasha;
-    //сейчас попробуем присвоить значение через "="
-    //из-за того что в "Developer" одни массивы char для них
-    //использование "=" невозможно -> создадим другую структуру
-    //"очередь" будет иметь себе имя и номер ( условно номер в очереди)
-    struct TakeTurns Sasha_turns;
-    Sasha_turns.turns = 0;
-    printf("%d", Sasha_turns.turns);
-    //тем самы мы присвоили значение в структуре через "="
-
-    //подводя итог по "струкутурам"
-    //реализуем в области динамической мапяти
-    struct Developer *David = NULL;
-    David = (struct Developer*) malloc(sizeof(struct Developer));
-    //из-за того что код на C а не на C++.
-    //получаем: David = (struct Developer*) malloc(sizeof(struct Developer));
-    //вместо желаемого: David = (Developer*) malloc(sizeof(Developer));
-    strcpy(David->name, Sasha.id);
-
-    printf("%s", David->name);
-    stpcpy((*David).password, Sasha.password);
-    printf("%s", David->password);
-    free(David); // "Обязательно освобождаем память, как только она нам не нужна."
-    //так же можем присвоить через точку, но для этого нужно (*David)
-    //нужно разыменовыние
-
-    //реализация динамической структуры типо списка
-    struct point *head = NULL;// Переменная для хранения головы списка(или просто голова списка)
-    // Далее создаём в памяти узел el_a
-    struct point *el_a = (struct point*)malloc(sizeof( struct point));
-    head = el_a; // Пусть el_a - будет головой.
-    el_a->x = 1; // Инициализируем поля x,y,
-    el_a->y = 2;
-    el_a->next = NULL; // пока у элемента el_a соседнего элемента нет, поэтому ставим
-    // Точно также, создадим еще два элемента в памяти, el_b, el_c и проинициализируем все поля.
-    struct point *el_b = (struct point*)malloc(sizeof( struct point));
-    el_b->x = 4;
-    el_b->y = 5;
-    el_b->next = NULL;
-    struct point *el_c = (struct point*)malloc(sizeof( struct point));
-    el_c->x = 3;
-    el_c->y = 6;
-    el_c->next = NULL;
-    // К этому моменту, у нас в памяти созданы три элемета, но они ни как не связаны между собой.
-    //Установим связи между элементами, следующим образом.
-    el_a->next =el_b;
-    el_b->next = el_c;
-    struct point *ptrIx = NULL;//Объявили рабочую переменную
-    ptrIx = head; // Устанавливаем ее на начала списка
-    while (ptrIx){
-        printf("point(%d,%d)", ptrIx->x, ptrIx->y);
-        ptrIx = ptrIx->next;//Меняем значение переменной ptrIx,
-        // присвоением значения поля next(адрес следующего элемента).
-        // Теперь ptrIx смотрит на соседний элемент. Еще говорят так,
-        // смещаем указатель ptrIx на соседний элемент.
-        //Если поле next у хвоста принимает значение
-        //(индикатор того, что дошли доконца), то цикл закончит свою работу,
-        //иначе работа организована не верно
-
+struct point * addToTail(struct point **list, int x,int y)
+{
+    struct point *PtrIx = (struct point*) malloc(sizeof(struct point));
+    if (PtrIx)
+    {
+        PtrIx->x = x;
+        PtrIx->y = y;
+        PtrIx->next = NULL;
+        if (*list == NULL) //Если список пустой
+            *list = PtrIx;
+        else
+        {
+            //Устанавливаем указатель current на последний элемент.
+            struct point *current = *list;
+            for (; current->next; current = current->next);
+            current->next = PtrIx;
+        }
+        return PtrIx;
     }
+    return NULL;
+}
+
+// Функция добавление перед заданным
+struct point * addBefore(struct point **list, int xx, int yy, int x, int y)
+{
+    if (*list == NULL)
+        return NULL;
+    if ((*list)->x == xx && (*list)->y == yy)
+        return addToHead(list, x, y);
+
+    struct point *current = *list;
+    for (; current->next && (current->next->x != xx || current->next->y != yy);
+           current = current->next);
+    if (current->next == NULL)
+        return NULL;
+
+    struct point *PtrIx = (struct point*) malloc(sizeof(struct point));
+    if (PtrIx)
+    {
+        PtrIx->x = x;
+        PtrIx->y = y;
+        PtrIx->next = current->next;
+        current->next = PtrIx;
+    }
+    return PtrIx;
+}
+
+int main(void)
+{
+    struct point *head = NULL;
+    addToTail(&head, 1, 1);
+    addToTail(&head, 2, 2);
+    addToTail(&head, 3, 3);
+
+    /* Сначала проверяем current: если он NULL, правая часть && не вычисляется
+       и не происходит обращения по пустому адресу. */
+    int xx = 3, yy = 3;
+    struct point *current = head;
+    for (; current && (current->x != xx || current->y != yy);
+         current = current->next);
+
+    /* Вопрос 3
+       Да, корректно: current->next == NULL, значит PtrIx->next станет NULL. */
+    struct point *PtrIx = (struct point*) malloc(sizeof(struct point));
+    if (current && PtrIx)
+    {
+        PtrIx->x = 4;
+        PtrIx->y = 4;
+        PtrIx->next = current->next;
+        current->next = PtrIx;
+    }
+
+    addBefore(&head, 2, 2, 5, 5);
+
+    for (struct point *ptrIx = head; ptrIx; ptrIx = ptrIx->next)
+        printf("point(%d,%d)\n", ptrIx->x, ptrIx->y);
+
+    // обращение к полю через оператор точка
+    struct Persona prsA = {"Ivanov","Ivan", 34, 1109348};
+    struct Persona *prsC = &prsA;
+    printf("%s\n", (*prsC).Surname);
+    return 0;
 }
